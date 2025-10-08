@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Dicinario do Fôro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body { font-family: 'Arial', sans-serif; background-color: #1b1b1b; color: #e0e0e0; margin:0; padding:0;}
+    header { background-color: #2e8b57; padding: 20px; text-align: center;}
+    header h1 { margin:0; font-size:2em; color:#fff;}
+    header p { font-style: italic; margin-top:5px; color:#dcdcdc;}
+    main { padding:20px; max-width:800px; margin:auto;}
+    input[type="text"] { width:100%; padding:12px; font-size:1em; margin-bottom:10px; border-radius:5px; border:none;}
+    select { width:100%; padding:10px; margin-bottom:20px; border-radius:5px; border:none; font-size:1em;}
+    .result { background-color:#2e8b57; padding:15px; border-radius:8px; margin-bottom:10px; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+    .word { font-weight:bold; font-size:1.2em;}
+    .translation { font-style:italic; margin-top:5px;}
+    .favorite { cursor:pointer; font-size:1.5em; color:gold;}
+    @media(max-width:600px){ .result { flex-direction:column; align-items:flex-start; }}
+</style>
+</head>
+<body>
+<header>
+<h1>Dicinario do Fôro</h1>
+<p>Bem-vindo ao Dicinario do Fôro — lugar onde palavra vira raiz e raiz vira memória da nossa terra…</p>
+</header>
+<main>
+<input type="text" id="search" placeholder="Digite uma palavra em português ou dialeto">
+<select id="categoryFilter">
+<option value="all">Todas as categorias</option>
+<option value="comida">Comida</option>
+<option value="planta">Planta/Fruta</option>
+<option value="sentimento">Sentimentos/Corpo</option>
+<option value="acao">Ações/Verbos</option>
+</select>
+<div id="output"></div>
+</main>
+
+<script>
+const dictionary = [
+{dialeto:"bô", traducao:"tu", categoria:"acao", exemplo:"Bô sá glavi ozé."},
+{dialeto:"ami", traducao:"eu", categoria:"acao", exemplo:"Ami pia bô ni plé ozé."},
+{dialeto:"gloson", traducao:"coração", categoria:"sentimento", exemplo:"Gloson di ami tá cumé saudade munto."},
+{dialeto:"ngandu", traducao:"peixe", categoria:"comida", exemplo:"Ngandu andala ni izaquente."},
+{dialeto:"concon", traducao:"peixe", categoria:"comida", exemplo:"Concon fritado ni solo kentxì."},
+{dialeto:"loça", traducao:"roça", categoria:"planta", exemplo:"Ami bi di loça ozé."},
+{dialeto:"sá", traducao:"tá / está", categoria:"acao", exemplo:"Tela sá boado."},
+{dialeto:"plé", traducao:"praia", categoria:"planta", exemplo:"Mina bê ni plé ozé."},
+{dialeto:"kentxì", traducao:"quente", categoria:"acao", exemplo:"Solo kentxì munto ozé."},
+{dialeto:"saudade munto", traducao:"muita saudade", categoria:"sentimento", exemplo:"Gloson di ami tá cumé saudade munto."},
+{dialeto:"bi", traducao:"vim / cheguei", categoria:"acao", exemplo:"Ami bi di loça ozé."},
+{dialeto:"bê", traducao:"fui", categoria:"acao", exemplo:"Ngue bê ni plé."},
+{dialeto:"za", traducao:"já", categoria:"acao", exemplo:"Za vàlá murcego ni poto."},
+{dialeto:"vàlá", traducao:"passar / passou", categoria:"acao", exemplo:"Za vàlá murcego ni poto."},
+{dialeto:"poto", traducao:"porta", categoria:"planta", exemplo:"Fissá poto, ocá tá ventando."},
+{dialeto:"fissá", traducao:"fechar / fecha", categoria:"acao", exemplo:"Fissá poto ni solo kentxì."},
+{dialeto:"we", traducao:"olho / cara", categoria:"sentimento", exemplo:"We di bô brilha cumé solo."},
+{dialeto:"solo", traducao:"sol", categoria:"planta", exemplo:"Solo ozé tá quente munto."},
+{dialeto:"pia", traducao:"ver / viu", categoria:"acao", exemplo:"Ami pia bô ni plé ozé."},
+{dialeto:"ni", traducao:"no / em", categoria:"acao", exemplo:"Mina bê ni plé ozé."},
+{dialeto:"ozé", traducao:"hoje", categoria:"acao", exemplo:"Mina bê ni plé ozé."},
+{dialeto:"glavi", traducao:"bonito / bonita", categoria:"sentimento", exemplo:"Bô sá glavi ozé."},
+{dialeto:"boado", traducao:"bom / boa", categoria:"sentimento", exemplo:"Tela da boado."},
+{dialeto:"bunziu", traducao:"comida / acompanhamento", categoria:"comida", exemplo:"Kumé bunziu di praia."},
+{dialeto:"izaquente", traducao:"prato típico", categoria:"comida", exemplo:"Izaquente de açúcar e de óleo de palma."},
+{dialeto:"mwala", traducao:"mulher", categoria:"sentimento", exemplo:"Mwala glavi ni solo."},
+{dialeto:"peru", traducao:"peito", categoria:"sentimento", exemplo:"Peru di gloson tá forte."},
+{dialeto:"nguenté", traducao:"aguentar", categoria:"acao", exemplo:"Ngue num nguenté mais."},
+{dialeto:"amolê", traducao:"amor", categoria:"sentimento", exemplo:"Amolê di ami tá grande."},
+{dialeto:"bunziu do mato", traducao:"comida típica do mato", categoria:"comida", exemplo:"Kumé bunziu do mato ni loça."},
+{dialeto:"bunziu de praia", traducao:"comida típica da praia", categoria:"comida", exemplo:"Bunziu de praia tá boado."},
+{dialeto:"matabala", traducao:"planta comestível", categoria:"planta", exemplo:"Matabala ni solo glavi."},
+{dialeto:"frutapao", traducao:"fruta da ilha", categoria:"planta", exemplo:"Frutapao tá boado ozé."},
+{dialeto:"jaca", traducao:"fruta jaca", categoria:"planta", exemplo:"Jaca ni loça está glavi."},
+{dialeto:"cajamanga", traducao:"fruta cajamanga", categoria:"planta", exemplo:"Cajamanga kentxì ni solo."},
+{dialeto:"pêssego comochama", traducao:"tipo de pêssego", categoria:"planta", exemplo:"Pêssego comochama tá boado."},
+{dialeto:"fanalichi", traducao:"prato típico", categoria:"comida", exemplo:"Fanalichi di loça sá boado."},
+{dialeto:"arroz doce de coco", traducao:"sobremesa típica", categoria:"comida", exemplo:"Arroz doce de coco tá glavi."},
+{dialeto:"murcego", traducao:"morcego", categoria:"planta", exemplo:"Murcego za vàlá ni poto."},
+{dialeto:"úntue", traducao:"fruta", categoria:"planta", exemplo:"Úntue ni loça glavi."},
+{dialeto:"ocá", traducao:"árvore considerada para feitiço", categoria:"planta", exemplo:"Ocá bá baiar ngue."},
+{dialeto:"bulawe", traducao:"conjunto musical tradicional", categoria:"acao", exemplo:"Bulawe di loça tá tocando."},
+{dialeto:"leguelá", traducao:"planta ou fruto local", categoria:"planta", exemplo:"Leguelá tá boado ni solo."}
+];
+
+const searchInput = document.getElementById("search");
+const categoryFilter = document.getElementById("categoryFilter");
+const output = document.getElementById("output");
+
+function renderResults() {
+    const query = searchInput.value.toLowerCase();
+    const category = categoryFilter.value;
+    output.innerHTML = '';
+
+    const results = dictionary.filter(entry => {
+        const matchQuery = entry.dialeto.includes(query) || entry.traducao.includes(query);
+        const matchCategory = category === "all" || entry.categoria === category;
+        return matchQuery && matchCategory;
+    });
+
+    results.forEach(entry => {
+        const div = document.createElement("div");
+        div.className = "result";
+        const favoriteKey = `fav_${entry.dialeto}`;
+        const isFav = localStorage.getItem(favoriteKey) === "true";
+        div.innerHTML = `
+            <div>
+                <div class="word">${entry.dialeto}</div>
+                <div class="translation">${entry.traducao}</div>
+                <div class="example">${entry.exemplo}</div>
+            </div>
+            <div class="favorite" onclick="toggleFavorite('${favoriteKey}', this)">&#9733;</div>
+        `;
+        if(isFav) div.querySelector('.favorite').style.color = "gold";
+        output.appendChild(div);
+    });
+}
+
+function toggleFavorite(key, el){
+    const current = localStorage.getItem(key) === "true";
+    localStorage.setItem(key, !current);
+    el.style.color = !current ? "gold" : "#fff";
+}
+
+searchInput.addEventListener("input", renderResults);
+categoryFilter.addEventListener("change", renderResults);
+
+renderResults();
+</script>
+</body>
+</html>
